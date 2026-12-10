@@ -379,6 +379,33 @@
     }
   );
 
+  // ==================================================
+  // 出荷日の自動入力
+  // ==================================================
+  
+  bst.event.on(
+    "bst.create.load",
+    function (event) {
+  
+      // 現在の日付を取得
+      var today = new Date();
+  
+      // YYYY-MM-DD形式に変換
+      var dateString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+  
+      // 出荷日が空欄の場合のみ、今日の日付を設定
+      if (event.record["出荷日"].value === "") {
+        event.record["出荷日"].value = dateString;
+      }
+  
+      return event;
+  
+    }
+  );
+    
 
   // ==================================================
   // ⑭ 新規レコードの保存実行前イベント

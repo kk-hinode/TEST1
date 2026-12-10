@@ -84,7 +84,7 @@
     var mismatches = [];
 
     // ----------------------------------------------
-    // 既存の30組を照合
+    // 既存の36組を照合
     // ----------------------------------------------
 
     fieldPairs.forEach(function (pair) {
@@ -283,7 +283,7 @@
     // 全照合対象を確認
     mismatchFields = collectMismatches(event.record);
 
-    // 既存の30組の背景色を更新
+    // 既存の36組の背景色を更新
     fieldPairs.forEach(function (pair) {
       updateFieldAppearance(event, pair);
     });
@@ -391,7 +391,7 @@
       // 送信時点の最新の値で全項目を再照合
       mismatchFields = collectMismatches(event.record);
 
-      // 既存の30組の背景色を更新
+      // 既存の36組の背景色を更新
       fieldPairs.forEach(function (pair) {
         updateFieldAppearance(event, pair);
       });

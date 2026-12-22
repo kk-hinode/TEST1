@@ -17,7 +17,7 @@
   ];
 
   // 各項目の組み合わせ数
-  var fieldCount = 8;
+  var fieldCount = 6;
 
   // ルックアップフィールドのフィールドコード
   var lookupTriggerField = "伝票番号照合";

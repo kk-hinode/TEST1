@@ -201,7 +201,50 @@
     }
 
   }
-
+  
+  // ==================================================
+  // ⑥-2 チェック担当者の背景色を更新する関数
+  // ==================================================
+  
+  function update担当者Appearance(event) {
+  
+    var value = normalizeValue(
+      event.record["チェック担当者"].value
+    );
+  
+    // 対象フィールドを取得
+    var field = event.container.querySelector(
+      '[field-id="チェック担当者"]'
+    );
+  
+    // ドロップダウンを取得
+    var select = field
+      ? field.querySelector("select")
+      : null;
+  
+    if (!select) {
+      return;
+    }
+  
+    // 空欄の場合
+    if (value === "") {
+  
+      select.style.setProperty(
+        "background-color",
+        "#ffcccc",
+        "important"
+      );
+  
+    } else {
+  
+      // 選択されている場合は背景色を戻す
+      select.style.removeProperty("background-color");
+  
+    }
+  
+  }
+  
+    
 
   // ==================================================
   // ⑦ 条件付き必須フィールドの背景色を更新する関数
@@ -298,6 +341,9 @@
     event.record[errorFieldCode].value =
       createErrorMessage(mismatchFields);
 
+    // チェック担当者の背景色を更新
+    update担当者Appearance(event);
+
   }
 
 
@@ -380,6 +426,22 @@
   );
 
   // ==================================================
+  // チェック担当者の変更イベント
+  // ==================================================
+  
+  bst.event.on(
+    "bst.change.チェック担当者",
+    function (event) {
+  
+      // チェック担当者の背景色を更新
+      update担当者Appearance(event);
+  
+      return event;
+  
+    }
+  );
+
+  // ==================================================
   // 出荷日の自動入力
   // ==================================================
   
@@ -428,6 +490,9 @@
 
       // 条件付き必須フィールドの背景色を更新
       updateRequiredFieldAppearance(event);
+
+      // チェック担当者の背景色を更新
+      update担当者Appearance(event);
 
 
       // ----------------------------------------------

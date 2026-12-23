@@ -296,6 +296,127 @@
 
   }
 
+    // ==================================================
+  // ⑧ 自動フォーカス対象のフィールドを取得する関数
+  // ==================================================
+
+  function collectFocusTargets(record) {
+
+    var targets = [];
+
+    // ----------------------------------------------
+    // 48組の照合対象
+    // ----------------------------------------------
+
+    fieldPairs.forEach(function (pair) {
+
+      var inputValue = normalizeValue(
+        record[pair.input].value
+      );
+
+      var checkValue = normalizeValue(
+        record[pair.check].value
+      );
+
+      // 不一致の場合はフォーカス対象に追加
+      if (inputValue !== checkValue) {
+        targets.push(pair.input);
+      }
+
+    });
+
+
+    // ----------------------------------------------
+    // チェック担当者
+    // ----------------------------------------------
+
+    var personValue = normalizeValue(
+      record["チェック担当者"].value
+    );
+
+    if (personValue === "") {
+      targets.push("チェック担当者");
+    }
+
+
+    // ----------------------------------------------
+    // チェック担当者_その他
+    // ----------------------------------------------
+
+    var conditionValue = normalizeValue(
+      record[requiredFieldCondition.conditionField].value
+    );
+
+    var requiredValue = normalizeValue(
+      record[requiredFieldCondition.requiredField].value
+    );
+
+    if (
+      conditionValue === requiredFieldCondition.conditionValue &&
+      requiredValue === ""
+    ) {
+      targets.push(requiredFieldCondition.requiredField);
+    }
+
+
+    return targets;
+
+  }
+
+
+  // ==================================================
+  // ⑧-2 指定したフィールドにフォーカスする関数
+  // ==================================================
+
+  function focusField(event, fieldCode) {
+
+    // 対象フィールドを取得
+    var field = event.container.querySelector(
+      '[field-id="' + fieldCode + '"]'
+    );
+
+    // input・textarea・selectを取得
+    var input = field
+      ? field.querySelector("input, textarea, select")
+      : null;
+
+    if (!input) {
+      return;
+    }
+
+    // 対象フィールドにフォーカス
+    input.focus();
+
+  }
+
+
+  // ==================================================
+  // ⑧-3 次の不一致フィールドにフォーカスする関数
+  // ==================================================
+
+  function moveToNextMismatch(event, changedFieldCode) {
+
+    // 現在の不一致フィールドを取得
+    var targets = collectFocusTargets(event.record);
+
+    // 変更したフィールドがまだ不一致の場合
+    if (targets.indexOf(changedFieldCode) !== -1) {
+
+      // 現在のフィールドにとどまる
+      return;
+
+    }
+
+    // 不一致フィールドが残っている場合
+    if (targets.length > 0) {
+
+      // 最初の不一致フィールドにフォーカス
+      focusField(event, targets[0]);
+
+    }
+
+  }
+
 
   // ==================================================
   // ⑧ エラー表示用の文章を作成する関数
@@ -360,6 +481,9 @@
         // 照合結果を画面に反映
         updateComparison(event);
 
+        // 一致した場合は次の不一致欄へ移動
+        moveToNextMismatch(event, pair.input);
+
         return event;
 
       }
@@ -401,13 +525,15 @@
         // 照合結果を画面に反映
         updateComparison(event);
 
+        // 条件付き必須チェックも含めて次の欄へ移動
+        moveToNextMismatch(event, fieldCode);
+
         return event;
 
       }
     );
 
   });
-
 
   // ==================================================
   // ⑬ ルックアップの変更イベント
@@ -420,51 +546,64 @@
       // 照合結果を画面に反映
       updateComparison(event);
 
+      // 最初の不一致欄へフォーカス
+      var targets = collectFocusTargets(event.record);
+
+      if (targets.length > 0) {
+        focusField(event, targets[0]);
+      }
+
       return event;
 
     }
   );
-
+  
   // ==================================================
   // チェック担当者の変更イベント
   // ==================================================
-  
+
   bst.event.on(
     "bst.change.チェック担当者",
     function (event) {
-  
-      // チェック担当者の背景色を更新
-      update担当者Appearance(event);
-  
+
+      // 照合結果を画面に反映
+      updateComparison(event);
+
+      // 選択された場合は次の不一致欄へ移動
+      moveToNextMismatch(event, "チェック担当者");
+
       return event;
-  
+
     }
   );
 
   // ==================================================
-  // 出荷日の自動入力
+  // 出荷日の自動入力・初期フォーカス
   // ==================================================
-  
+
   bst.event.on(
     "bst.create.load",
     function (event) {
-  
+
       // 現在の日付を取得
       var today = new Date();
-  
+
       // YYYY-MM-DD形式に変換
       var dateString =
         today.getFullYear() + "-" +
         String(today.getMonth() + 1).padStart(2, "0") + "-" +
         String(today.getDate()).padStart(2, "0");
-  
+
       // 出荷日が空欄の場合のみ、今日の日付を設定
       if (event.record["出荷日"].value === "") {
         event.record["出荷日"].value = dateString;
       }
-  
+
+      // 最初に入力する伝票番号照合欄にフォーカス
+      focusField(event, lookupTriggerField);
+
       return event;
-  
+
     }
   );
     

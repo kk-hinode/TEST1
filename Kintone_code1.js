@@ -296,7 +296,8 @@
 
   }
 
-    // ==================================================
+
+  // ==================================================
   // ⑧ 自動フォーカス対象のフィールドを取得する関数
   // ==================================================
 
@@ -305,25 +306,64 @@
     var targets = [];
 
     // ----------------------------------------------
-    // 48組の照合対象
+    // 第1グループ
+    // 商品コード・賞味期限・ロット記号・個数
     // ----------------------------------------------
 
-    fieldPairs.forEach(function (pair) {
+    var focusFieldTypes = fieldTypes.filter(function (fieldType) {
+      return fieldType !== "送り状番号";
+    });
+
+    // 組番号を優先して照合対象を取得
+    for (var i = 1; i <= fieldCount; i++) {
+
+      focusFieldTypes.forEach(function (fieldType) {
+
+        var inputField = fieldType + i;
+        var checkField = fieldType + "照合" + i;
+
+        var inputValue = normalizeValue(
+          record[inputField].value
+        );
+
+        var checkValue = normalizeValue(
+          record[checkField].value
+        );
+
+        // 不一致の場合はフォーカス対象に追加
+        if (inputValue !== checkValue) {
+          targets.push(inputField);
+        }
+
+      });
+
+    }
+
+
+    // ----------------------------------------------
+    // 第2グループ
+    // 送り状番号1～8
+    // ----------------------------------------------
+
+    for (var j = 1; j <= fieldCount; j++) {
+
+      var inputField = "送り状番号" + j;
+      var checkField = "送り状番号照合" + j;
 
       var inputValue = normalizeValue(
-        record[pair.input].value
+        record[inputField].value
       );
 
       var checkValue = normalizeValue(
-        record[pair.check].value
+        record[checkField].value
       );
 
       // 不一致の場合はフォーカス対象に追加
       if (inputValue !== checkValue) {
-        targets.push(pair.input);
+        targets.push(inputField);
       }
 
-    });
+    }
 
 
     // ----------------------------------------------
@@ -362,7 +402,6 @@
     return targets;
 
   }
-
 
   // ==================================================
   // ⑧-2 指定したフィールドにフォーカスする関数

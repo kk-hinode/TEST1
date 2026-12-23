@@ -201,6 +201,44 @@
     }
 
   }
+
+  // ==================================================
+  // ⑥-1 不一致の場合に入力欄を空欄にする関数
+  // ==================================================
+
+  function clearMismatchInput(event, pair) {
+
+    var inputValue = normalizeValue(
+      event.record[pair.input].value
+    );
+
+    var checkValue = normalizeValue(
+      event.record[pair.check].value
+    );
+
+    // 入力欄と照合欄が一致している場合は何もしない
+    if (inputValue === checkValue) {
+      return;
+    }
+
+    // レコード側の値を空欄にする
+    event.record[pair.input].value = "";
+
+    // 画面上の入力欄を取得
+    var field = event.container.querySelector(
+      '[field-id="' + pair.input + '"]'
+    );
+
+    var input = field
+      ? field.querySelector("input, textarea")
+      : null;
+
+    // 画面上の値も空欄にする
+    if (input) {
+      input.value = "";
+    }
+
+  }
   
   // ==================================================
   // ⑥-2 チェック担当者の背景色を更新する関数
@@ -518,6 +556,12 @@
       function (event) {
 
         // 照合結果を画面に反映
+        updateComparison(event);
+
+        // 不一致の場合は入力欄を空欄にする
+        clearMismatchInput(event, pair);
+
+        // 入力欄を空欄にした後、再度照合結果を更新
         updateComparison(event);
 
         // 一致した場合は次の不一致欄へ移動

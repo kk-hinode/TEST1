@@ -216,9 +216,9 @@
       event.record[pair.check].value
     );
 
-    // 入力欄と照合欄が一致している場合は何もしない
+    // 一致している場合
     if (inputValue === checkValue) {
-      return;
+      return false;
     }
 
     // レコード側の値を空欄にする
@@ -237,6 +237,9 @@
     if (input) {
       input.value = "";
     }
+
+    // 不一致だったことを返す
+    return true;
 
   }
   
@@ -559,12 +562,22 @@
         updateComparison(event);
 
         // 不一致の場合は入力欄を空欄にする
-        clearMismatchInput(event, pair);
+        var wasMismatch = clearMismatchInput(event, pair);
 
         // 入力欄を空欄にした後、再度照合結果を更新
         updateComparison(event);
 
-        // 一致した場合は次の不一致欄へ移動
+        // 不一致だった場合
+        if (wasMismatch) {
+
+          // 現在の入力欄にフォーカスを維持
+          focusField(event, pair.input);
+
+          return event;
+
+        }
+
+        // 一致した場合だけ次の不一致欄へ移動
         moveToNextMismatch(event, pair.input);
 
         return event;
